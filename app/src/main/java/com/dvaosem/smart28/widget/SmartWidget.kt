@@ -43,7 +43,8 @@ class SmartWidget : AppWidgetProvider() {
             val res = S28Api.call(c, "devices") ?: return false
             val arr = res.optJSONArray("devices") ?: return false
             S28Prefs.saveDevices(c, arr.toString())
-            refreshAll(c)
+            Hala.refresh(c, arr)
+            refreshAll(c); HalaWidget.refreshAll(c)
             return true
         }
 
@@ -80,6 +81,12 @@ class SmartWidget : AppWidgetProvider() {
             rv.setOnClickPendingIntent(R.id.btn_refresh, PendingIntent.getBroadcast(
                 c, 2, Intent(c, SmartWidget::class.java).setAction(ACTION_REFRESH),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+
+            val hs = Hala.snapshot(c)
+            val ht = hs?.takeIf { it.has("floor") }?.let { "podlaha " + Hala.fmt(it.getDouble("floor")) + "°" }
+                ?: hs?.takeIf { it.has("cur") }?.let { Hala.fmt(it.getDouble("cur")) + "°" }
+            if (ht != null) { rv.setTextViewText(R.id.house, "Hala " + ht); rv.setViewVisibility(R.id.house, android.view.View.VISIBLE) }
+            else rv.setViewVisibility(R.id.house, android.view.View.GONE)
 
             val devs = try { JSONArray(S28Prefs.devices(c)) } catch (e: Exception) { JSONArray() }
             val byId = HashMap<String, JSONObject>()
@@ -133,7 +140,7 @@ class SmartWidget : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork("s28-refresh")
+        if (!HalaWidget.hasWidgets(context)) WorkManager.getInstance(context).cancelUniqueWork("s28-refresh")
     }
 
     override fun onReceive(context: Context, intent: Intent) {
