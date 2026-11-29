@@ -22,7 +22,6 @@ import kotlin.math.roundToInt
 class HalaWidget : AppWidgetProvider() {
 
     companion object {
-        const val ACTION_STEP = "com.dvaosem.smart28.HALA_STEP"
         const val ACTION_REFRESH = "com.dvaosem.smart28.HALA_REFRESH"
 
         fun ids(c: Context): IntArray =
@@ -35,30 +34,12 @@ class HalaWidget : AppWidgetProvider() {
 
         fun render(c: Context, mgr: AppWidgetManager, widgetId: Int) {
             val rv = RemoteViews(c.packageName, R.layout.widget_hala)
-            rv.setOnClickPendingIntent(R.id.h_title, PendingIntent.getActivity(
+            val st = HalaStyle.load(c, widgetId)
+            val online = Hala.snapshot(c)?.optBoolean("online", true) ?: true
+            rv.setOnClickPendingIntent(R.id.h_root, PendingIntent.getActivity(
                 c, 11, Intent(c, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
-            rv.setOnClickPendingIntent(R.id.h_refresh, pi(c, 12, Intent(c, HalaWidget::class.java).setAction(ACTION_REFRESH)))
-            val s = Hala.snapshot(c)
-            if (s == null) {
-                rv.setTextViewText(R.id.h_title, "Hala")
-                rv.setTextViewText(R.id.h_cur, "–")
-                rv.setTextViewText(R.id.h_set, "Termostat Hala sa nenašiel")
-                rv.setViewVisibility(R.id.h_floor, View.GONE)
-                rv.setViewVisibility(R.id.h_btns, View.GONE)
-            } else {
-                val online = s.optBoolean("online")
-                rv.setTextViewText(R.id.h_title, s.optString("name") + if (online) "" else " (offline)")
-                rv.setTextViewText(R.id.h_cur, if (s.has("cur")) Hala.fmt(s.getDouble("cur")) + "°" else "–")
-                rv.setTextViewText(R.id.h_set, if (s.has("set")) "cieľ " + Hala.fmt(s.getDouble("set")) + "°" else "cieľ –")
-                if (s.has("floor")) { rv.setViewVisibility(R.id.h_floor, View.VISIBLE); rv.setTextViewText(R.id.h_floor, "podlaha " + Hala.fmt(s.getDouble("floor")) + "°") }
-                else rv.setViewVisibility(R.id.h_floor, View.GONE)
-                rv.setViewVisibility(R.id.h_btns, View.VISIBLE)
-                if (online && s.has("set")) {
-                    val step = Intent(c, HalaWidget::class.java).setAction(ACTION_STEP).putExtra("k", S28Prefs.cmdKey(c))
-                    rv.setOnClickPendingIntent(R.id.h_minus, pi(c, 13, Intent(step).putExtra("d", -1)))
-                    rv.setOnClickPendingIntent(R.id.h_plus, pi(c, 14, Intent(step).putExtra("d", 1)))
-                }
-            }
+            rv.setInt(R.id.h_bg, "setImageAlpha", (255 * st.bg / 100).coerceIn(0, 255))
+            rv.setImageViewBitmap(R.id.h_txt, HalaStyle.bitmap(c, HalaStyle.valueText(c, st), st, if (online) 255 else 120))
             mgr.updateAppWidget(widgetId, rv)
         }
 
@@ -82,6 +63,8 @@ class HalaWidget : AppWidgetProvider() {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork("s28-refresh", ExistingPeriodicWorkPolicy.KEEP, req)
     }
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) { HalaStyle.delete(context, appWidgetIds) }
+
     override fun onDisabled(context: Context) {
         if (!SmartWidget.hasWidgets(context)) WorkManager.getInstance(context).cancelUniqueWork("s28-refresh")
     }
@@ -89,26 +72,6 @@ class HalaWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
             ACTION_REFRESH -> { val p = goAsync(); Thread { try { fetchAndRender(context) } finally { p.finish() } }.start() }
-            ACTION_STEP -> {
-                if (intent.getStringExtra("k") != S28Prefs.cmdKey(context)) return
-                val dir = intent.getIntExtra("d", 0); if (dir == 0) return
-                val s = Hala.snapshot(context) ?: return
-                if (!s.has("set")) return
-                val half = s.optBoolean("half")
-                val cur = s.getDouble("set")
-                val raw = if (half) (cur * 2).roundToInt() + dir else cur.roundToInt() + dir
-                val value = if (half) raw.coerceIn(10, 70) else raw.coerceIn(5, 30)
-                s.put("set", if (half) value / 2.0 else value.toDouble())
-                Hala.save(context, s); refreshAll(context)
-                val id = s.optString("id")
-                val p = goAsync()
-                Thread {
-                    try {
-                        val cmd = JSONObject().put("id", id).put("commands", JSONArray().put(JSONObject().put("code", "temp_set").put("value", value)))
-                        if (S28Api.call(context, "command", cmd) == null) fetchAndRender(context)
-                    } finally { p.finish() }
-                }.start()
-            }
             else -> super.onReceive(context, intent)
         }
     }
