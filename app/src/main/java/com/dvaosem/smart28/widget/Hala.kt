@@ -32,14 +32,42 @@ object Hala {
         return null
     }
 
+    private val HOME = Regex("dom|obýv|obyv|living", RegexOption.IGNORE_CASE)
+
+    /** Referenčný teplomer domu: ten, ktorý web označil "ref" (Nastavenia → Kúrenie), inak teplomer s "dom" v názve. */
+    private fun homeSensor(c: Context, devices: JSONArray): JSONObject? {
+        var refId = c.getSharedPreferences("s28", Context.MODE_PRIVATE).getString("homeRef", null)
+        try {
+            val saved = JSONArray(S28Prefs.devices(c))
+            for (i in 0 until saved.length()) saved.optJSONObject(i)?.let { if (it.optBoolean("ref")) refId = it.optString("id") }
+        } catch (e: Exception) { }
+        if (refId != null) c.getSharedPreferences("s28", Context.MODE_PRIVATE).edit().putString("homeRef", refId).apply()
+        var byName: JSONObject? = null
+        for (i in 0 until devices.length()) {
+            val d = devices.optJSONObject(i) ?: continue
+            if (statusOf(d, "va_temperature") !is Number) continue
+            if (d.optString("id") == refId) return d
+            if (byName == null && d.optBoolean("online") && HOME.containsMatchIn(d.optString("name"))) byName = d
+        }
+        return byName
+    }
+
     /** Called from a background thread after the devices list was downloaded. */
     fun refresh(c: Context, devices: JSONArray) {
+        val hs = homeSensor(c, devices)
+        val home = hs?.let { num(statusOf(it, "va_temperature"))?.div(10) }
+        val homeHum = hs?.let { num(statusOf(it, "va_humidity")) }
         var dev: JSONObject? = null
         for (i in 0 until devices.length()) {
             val d = devices.optJSONObject(i) ?: continue
             if (d.optString("category") == "wk" && NAME.containsMatchIn(d.optString("name"))) { dev = d; break }
         }
-        if (dev == null) { save(c, null); return }
+        if (dev == null) {
+            if (home == null) { save(c, null); return }
+            val j = JSONObject().put("id", "home").put("name", "Doma").put("online", true).put("home", home)
+            if (homeHum != null) j.put("homeHum", homeHum)
+            save(c, j); return
+        }
         val id = dev.optString("id")
         val props = HashMap<String, Any?>()
         val res = S28Api.call(c, "props", JSONObject().put("id", id))
@@ -57,6 +85,8 @@ object Hala {
         if (cur != null) j.put("cur", cur)
         if (set != null) j.put("set", set)
         if (floor != null) j.put("floor", floor)
+        if (home != null) j.put("home", home)
+        if (homeHum != null) j.put("homeHum", homeHum)
         save(c, j)
     }
 }

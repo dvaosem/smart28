@@ -20,7 +20,8 @@ data class HalaStyle(val bg: Int, val color: Int, val size: Int, val font: Int, 
         )
         val COLORS = intArrayOf(0xFFECE6DD.toInt(), 0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFFE8A04C.toInt(),
             0xFF8FB58A.toInt(), 0xFF6FA8DC.toInt(), 0xFFE06666.toInt(), 0xFFF2D16B.toInt())
-        val VALUES = listOf("Aktuálna", "Podlaha", "Cieľ")
+        /** Index = uložená hodnota: 0 doma (teplomer, inak vzduch v Hale), 1 podlaha, 2 cieľ, 3 vzduch pri termostate Hala. */
+        val VALUES = listOf("Doma (teplomer)", "Podlaha", "Cieľ", "Hala – vzduch")
 
         private fun sp(c: Context) = c.getSharedPreferences("s28hala_style", Context.MODE_PRIVATE)
 
@@ -52,7 +53,7 @@ data class HalaStyle(val bg: Int, val color: Int, val size: Int, val font: Int, 
 
         fun valueText(c: Context, st: HalaStyle): String {
             val s = Hala.snapshot(c) ?: return "–"
-            val key = when (st.value) { 1 -> "floor"; 2 -> "set"; else -> "cur" }
+            val key = when (st.value) { 1 -> "floor"; 2 -> "set"; 3 -> "cur"; else -> if (s.has("home")) "home" else "cur" }
             return if (s.has(key)) Hala.fmt(s.getDouble(key)) + "°" else "–"
         }
     }
