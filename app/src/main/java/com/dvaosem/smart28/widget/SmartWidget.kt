@@ -56,6 +56,14 @@ class SmartWidget : AppWidgetProvider() {
             return null
         }
 
+        /** "24,5° · 50 %" z teplomera (va_temperature je v desatinách °C). */
+        private fun sensorText(d: JSONObject, prefix: String): String {
+            val t = (statusOf(d, "va_temperature") as? Number)?.toDouble() ?: return prefix + "–"
+            val h = (statusOf(d, "va_humidity") as? Number)?.toInt()
+            val ts = String.format(java.util.Locale("sk", "SK"), "%.1f", t / 10.0)
+            return prefix + ts + "°" + (if (h != null) " · $h %" else "")
+        }
+
         private fun setStatus(dev: JSONObject, code: String, value: Any) {
             val st = dev.optJSONArray("status") ?: JSONArray().also { dev.put("status", it) }
             for (i in 0 until st.length()) {
@@ -86,13 +94,29 @@ class SmartWidget : AppWidgetProvider() {
             for (i in 0 until devs.length()) devs.getJSONObject(i).let { byId[it.optString("id")] = it }
             val favs = S28Prefs.favorites(c).mapNotNull { byId[it] }.take(MAX_ROWS)
 
+            // hlavička: teplota doma z referenčného teplomera (vybraný v smart28 → Nastavenia → Kúrenie)
+            var ref: JSONObject? = null
+            for (i in 0 until devs.length()) devs.getJSONObject(i).let { if (it.optBoolean("ref")) ref = it }
+            if (ref == null) for (i in 0 until devs.length()) devs.getJSONObject(i).let {
+                if (ref == null && it.optBoolean("online") && statusOf(it, "va_temperature") is Number &&
+                    Regex("dom|obýv|obyv|living", RegexOption.IGNORE_CASE).containsMatchIn(it.optString("name"))) ref = it
+            }
+            rv.setTextViewText(R.id.title, ref?.let { sensorText(it, "doma ") } ?: "smart28")
+
             rv.setViewVisibility(R.id.empty, if (favs.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE)
             favs.forEachIndexed { i, d ->
                 val id = d.optString("id"); val online = d.optBoolean("online")
                 val heat = d.optString("category") == "wk"
                 val name = d.optString("name").trim()
                 val base = (widgetId and 0xFFF) * 100 + i * 10
-                if (heat) {
+                if (statusOf(d, "va_temperature") is Number) {
+                    val row = RemoteViews(c.packageName, R.layout.row_sw)
+                    row.setTextViewText(R.id.name, name + if (online) "" else " (offline)")
+                    row.setTextViewText(R.id.btn_toggle, sensorText(d, ""))
+                    row.setInt(R.id.btn_toggle, "setBackgroundResource", R.drawable.widget_btn)
+                    row.setTextColor(R.id.btn_toggle, 0xFFECE6DD.toInt())
+                    rv.addView(R.id.rows, row)
+                } else if (heat) {
                     val row = RemoteViews(c.packageName, R.layout.row_heat)
                     val cur = (statusOf(d, "temp_current") as? Number)?.toInt()
                     val set = (statusOf(d, "temp_set") as? Number)?.toInt()
