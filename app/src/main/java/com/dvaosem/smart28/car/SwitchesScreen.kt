@@ -82,7 +82,7 @@ class SwitchesScreen(c: CarContext) : Screen(c) {
         val id = d.optString("id"); val online = d.optBoolean("online")
         val row = Row.Builder().setTitle(d.optString("name").trim() + if (online) "" else " (offline)")
             .addText("Brána " + Gate.stateText(devices) + " · ťukni pre impulz")
-        if (online) row.setOnClickListener {
+        row.setOnClickListener {
             Thread {
                 val ok = Gate.pulse(carContext, id)
                 main.post { CarToast.makeText(carContext, if (ok) "Brána – impulz odoslaný" else "Príkaz zlyhal", CarToast.LENGTH_SHORT).show() }

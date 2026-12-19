@@ -131,7 +131,7 @@ class SmartWidget : AppWidgetProvider() {
                     row.setInt(R.id.btn_toggle, "setBackgroundResource", R.drawable.widget_btn)
                     row.setTextColor(R.id.btn_toggle, 0xFFECE6DD.toInt())
                     if (open == true) row.setTextColor(R.id.name, 0xFFE06666.toInt())
-                    if (online) row.setOnClickPendingIntent(R.id.btn_toggle, cmdIntent(c, base + 4, id, "switch_1", "g", "1"))
+                    row.setOnClickPendingIntent(R.id.btn_toggle, cmdIntent(c, base + 4, id, "switch_1", "g", "1"))  // always clickable: cached "offline" may be stale
                     rv.addView(R.id.rows, row)
                 } else if (heat) {
                     val row = RemoteViews(c.packageName, R.layout.row_heat)
