@@ -11,6 +11,7 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.car.app.model.Toggle
+import com.dvaosem.smart28.widget.Gate
 import com.dvaosem.smart28.widget.S28Api
 import com.dvaosem.smart28.widget.S28Prefs
 import org.json.JSONArray
@@ -76,6 +77,31 @@ class SwitchesScreen(c: CarContext) : Screen(c) {
         }.start()
     }
 
+    private var gateArmedUntil = 0L
+
+    /** Gate relay = impulse: tap once to arm, tap again within 4 s to open/close. */
+    private fun gateRow(d: JSONObject): Row {
+        val id = d.optString("id"); val online = d.optBoolean("online")
+        val armed = gateArmedUntil > System.currentTimeMillis()
+        val row = Row.Builder().setTitle(d.optString("name").trim() + if (online) "" else " (offline)")
+            .addText(if (armed) "Ťukni znova – otvoriť/zatvoriť" else "Brána " + Gate.stateText(devices) + " · ťukni pre impulz")
+        if (online) row.setOnClickListener {
+            if (gateArmedUntil <= System.currentTimeMillis()) {
+                gateArmedUntil = System.currentTimeMillis() + Gate.ARM_MS
+                invalidate()
+                main.postDelayed({ invalidate() }, Gate.ARM_MS + 100)
+            } else {
+                gateArmedUntil = 0L
+                invalidate()
+                Thread {
+                    val ok = Gate.pulse(carContext, id)
+                    main.post { CarToast.makeText(carContext, if (ok) "Brána – impulz odoslaný" else "Príkaz zlyhal", CarToast.LENGTH_SHORT).show() }
+                }.start()
+            }
+        }
+        return row.build()
+    }
+
     override fun onGetTemplate(): Template {
         val byId = HashMap<String, JSONObject>()
         for (i in 0 until devices.length()) devices.getJSONObject(i).let { byId[it.optString("id")] = it }
@@ -83,6 +109,7 @@ class SwitchesScreen(c: CarContext) : Screen(c) {
         var n = 0
         for (fid in S28Prefs.favorites(carContext)) {
             val d = byId[fid] ?: continue
+            if (Gate.isGate(d)) { list.addItem(gateRow(d)); if (++n >= 6) break; continue }
             val code = codes.firstOrNull { statusOf(d, it) is Boolean } ?: continue
             val on = statusOf(d, code) as Boolean
             val online = d.optBoolean("online")
