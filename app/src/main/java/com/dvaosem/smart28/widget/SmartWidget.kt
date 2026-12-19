@@ -125,12 +125,11 @@ class SmartWidget : AppWidgetProvider() {
                     rv.addView(R.id.rows, row)
                 } else if (Gate.isGate(d)) {
                     val row = RemoteViews(c.packageName, R.layout.row_sw)
-                    val armed = Gate.isArmed(c, id)
                     val open = Gate.isOpen(devs)
                     row.setTextViewText(R.id.name, name + (if (online) " · " + Gate.stateText(devs) else " (offline)"))
-                    row.setTextViewText(R.id.btn_toggle, if (armed) "Znova" else "▶")
-                    row.setInt(R.id.btn_toggle, "setBackgroundResource", if (armed) R.drawable.widget_btn_on else R.drawable.widget_btn)
-                    row.setTextColor(R.id.btn_toggle, if (armed) 0xFF22201D.toInt() else 0xFFECE6DD.toInt())
+                    row.setTextViewText(R.id.btn_toggle, "▶")
+                    row.setInt(R.id.btn_toggle, "setBackgroundResource", R.drawable.widget_btn)
+                    row.setTextColor(R.id.btn_toggle, 0xFFECE6DD.toInt())
                     if (open == true) row.setTextColor(R.id.name, 0xFFE06666.toInt())
                     if (online) row.setOnClickPendingIntent(R.id.btn_toggle, cmdIntent(c, base + 4, id, "switch_1", "g", "1"))
                     rv.addView(R.id.rows, row)
@@ -204,18 +203,8 @@ class SmartWidget : AppWidgetProvider() {
         }
     }
 
-    /** Gate: first tap arms (button shows "Znova"), second tap within 4 s sends the impulse. */
+    /** Gate: one tap sends the relay impulse. */
     private fun gateTap(c: Context, id: String) {
-        if (!Gate.isArmed(c, id)) {
-            Gate.arm(c, id); refreshAll(c)
-            val pending = goAsync()
-            Thread {
-                try { Thread.sleep(Gate.ARM_MS + 200); refreshAll(c) }  // arm expires by itself
-                catch (e: Exception) { } finally { pending.finish() }
-            }.start()
-            return
-        }
-        Gate.disarm(c, id); refreshAll(c)
         val pending = goAsync()
         Thread {
             try { toast(c, if (Gate.pulse(c, id)) "Brána – impulz odoslaný" else "Príkaz zlyhal – otvor smart28"); fetchAndRender(c) }

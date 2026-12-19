@@ -11,7 +11,6 @@ import org.json.JSONObject
 object Gate {
     private val NAME = Regex("gate|brán|bran", RegexOption.IGNORE_CASE)
     const val PULSE_MS = 1200L
-    const val ARM_MS = 4000L
 
     private fun statusOf(d: JSONObject, code: String): Any? {
         val st = d.optJSONArray("status") ?: return null
@@ -48,10 +47,4 @@ object Gate {
         cmd(false)   // in case the relay has no automatic return
         return true
     }
-
-    // first tap arms, second tap within ARM_MS sends the impulse
-    private fun sp(c: Context) = c.getSharedPreferences("s28", Context.MODE_PRIVATE)
-    fun isArmed(c: Context, id: String) = sp(c).getLong("gateArm_$id", 0L) > System.currentTimeMillis()
-    fun arm(c: Context, id: String) { sp(c).edit().putLong("gateArm_$id", System.currentTimeMillis() + ARM_MS).apply() }
-    fun disarm(c: Context, id: String) { sp(c).edit().remove("gateArm_$id").apply() }
 }

@@ -77,27 +77,16 @@ class SwitchesScreen(c: CarContext) : Screen(c) {
         }.start()
     }
 
-    private var gateArmedUntil = 0L
-
-    /** Gate relay = impulse: tap once to arm, tap again within 4 s to open/close. */
+    /** Gate relay = impulse: one tap opens/closes. */
     private fun gateRow(d: JSONObject): Row {
         val id = d.optString("id"); val online = d.optBoolean("online")
-        val armed = gateArmedUntil > System.currentTimeMillis()
         val row = Row.Builder().setTitle(d.optString("name").trim() + if (online) "" else " (offline)")
-            .addText(if (armed) "Ťukni znova – otvoriť/zatvoriť" else "Brána " + Gate.stateText(devices) + " · ťukni pre impulz")
+            .addText("Brána " + Gate.stateText(devices) + " · ťukni pre impulz")
         if (online) row.setOnClickListener {
-            if (gateArmedUntil <= System.currentTimeMillis()) {
-                gateArmedUntil = System.currentTimeMillis() + Gate.ARM_MS
-                invalidate()
-                main.postDelayed({ invalidate() }, Gate.ARM_MS + 100)
-            } else {
-                gateArmedUntil = 0L
-                invalidate()
-                Thread {
-                    val ok = Gate.pulse(carContext, id)
-                    main.post { CarToast.makeText(carContext, if (ok) "Brána – impulz odoslaný" else "Príkaz zlyhal", CarToast.LENGTH_SHORT).show() }
-                }.start()
-            }
+            Thread {
+                val ok = Gate.pulse(carContext, id)
+                main.post { CarToast.makeText(carContext, if (ok) "Brána – impulz odoslaný" else "Príkaz zlyhal", CarToast.LENGTH_SHORT).show() }
+            }.start()
         }
         return row.build()
     }
