@@ -1,4 +1,4 @@
-# smart28 – poznámky a rozhodnutia (stav 11. 12. 2026)
+# smart28 – poznámky a rozhodnutia (stav 28. 12. 2026)
 
 ## Kde čo je
 - Web: https://dvaosem.com/smart28/smart28.html (hosting dvaosem.com, nasadenie cez HTTPS API h28api.php – „use api“, token je v Google Drive Hosting28-API.txt, nikdy nie v repozitári).
@@ -7,7 +7,10 @@
 - Prihlásenie webu: Firebase dvaosem-hub, PHP endpointy overujú token cez /app/h28-auth.php (ALLOWED_UIDS).
 
 ## Moduly webu (smart28/, načítava layout.js; pri zmene modulu zvýšiť `V`)
-alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import.
+alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate.
+- order.js – presúvanie kariet (dlhé podržanie / ťahanie myšou), poradie v s28order.
+- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (switch_1 true → 1,2 s → false; relé má aj inching). Stav z „Brána senzor“ (samostatný batériový dverový senzor, offline – vybité batérie).
+- quick7.js – režimy svetla vrátane „Žiarovka“ (biela najteplejšia / RGB teplá žltá).
 - switch.js – iOS prepínače namiesto ZAP/VYP.
 - timer.js – 24 h čas všade, „Časovanie“ (zapnúť o / vypnúť o) v detaile.
 - ux.js / ux2.js – slovenské názvy Tuya kódov, premenovanie zariadení (s28names), poradie Nastavení, ID zariadenia v detaile.
@@ -24,11 +27,18 @@ alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lo
 - Svetlo lampa roh: Wi-Fi spojenie stratené, ide len cez Bluetooth → v smart28 offline; treba znova pripojiť na 2,4 GHz Wi-Fi.
 - Bluetooth teplomer bez brány cloud nevidí – potrebná Tuya BLE/multimode brána.
 
+- Gate (relé brány): keď je v Tuya appke „dostupný“ a v smart28 offline, relé stratilo Wi-Fi a Tuya ide cez Bluetooth/LAN → reštart relé, signál 2,4 GHz.
+- RGB pásy (kitchen light, LED strip - WiFi, kategória dd): cloud funkcia odmieta Json príkazy („colour_data: typ Json nie je podporovaný“) → farbu zo smart28 nastaviť nejde, kým sa neupraví backend (kód nemáme). Farba sa zatiaľ nastavuje v Tuya.
+- Západ/východ slnka: smart28 časovanie to nevie (pevný čas v backende). Vonkajšie svetlá riešené automatizáciou v Tuya (Západ slnka +30 min / Východ slnka); smart28 automatizácie Tuya nevidí – pozor na konfliktné pevné časovače v smart28.
+
 ## Rozhodnutia
 - Kúrenie bez automatiky: Hala a Kuchyňa ručne (cieľ 23 °C podľa potreby), rozvrhy Haly vypnuté, duplicity zmazané (import 8. 12. 2026).
 - Dlaždica Domov: len „teplota doma“ (bez cieľa).
+- Brána: jedno ťuknutie = impulz (web, widget, Android Auto; build-13).
 - Widget Hala: predvolene „Doma (teplomer)“, voľba „Hala – vzduch“ zvlášť (build-11).
 
 ## Otvorené
+- Backend: povoliť Json príkazy (farba RGB pásov), prípadne časovanie podľa slnka – treba kód cloud funkcie.
+- Brána senzor: vymeniť batérie.
 - Widget odomknutia zámku v APK (po overení odomykania z webu).
 - Časovače uložené priamo v termostatoch cez Smart Life smart28 nevidí – kontrolovať v Smart Life.
