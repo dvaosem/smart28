@@ -9,7 +9,7 @@
 ## Moduly webu (smart28/, načítava layout.js; pri zmene modulu zvýšiť `V`)
 alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate.
 - order.js – presúvanie kariet (dlhé podržanie / ťahanie myšou), poradie v s28order.
-- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (len switch_1 true – relé má v Tuya inching AQAC a samo sa vypne; poistné false až po 5 s. Pôvodné false po 1,2 s cez cloud dorazilo takmer naraz s true → brána neotvorila). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
+- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (len switch_1 true – relé má v Tuya inching AQAC a samo sa vypne; vypnutie sa neposiela, inching 2 s musí v Tuya ostať zapnutý. Pôvodné false po 1,2 s cez cloud dorazilo takmer naraz s true → brána neotvorila). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
 - quick7.js – režimy svetla vrátane „Žiarovka“ (biela najteplejšia / RGB teplá žltá).
 - switch.js – iOS prepínače namiesto ZAP/VYP.
 - timer.js – 24 h čas všade, „Časovanie“ (zapnúť o / vypnúť o) v detaile.

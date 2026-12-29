@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Gate = relay that needs an impulse (on, ~1 s, off), not an on/off switch – same as the web app (gate.js).
+ * Gate = relay that needs an impulse (on, then off by Tuya inching), not an on/off switch – same as the web app (gate.js).
  * Open/closed comes from the door sensor named like the gate ("Brána senzor", doorcontact_state).
  */
 object Gate {
@@ -37,14 +37,8 @@ object Gate {
         true -> "otvorená"; false -> "zatvorená"; null -> "stav neznámy"
     }
 
-    /** Sends the impulse. Blocking – call from a background thread. */
-    fun pulse(c: Context, id: String): Boolean {
-        fun cmd(v: Boolean) = S28Api.call(c, "command", JSONObject().put("id", id)
-            .put("commands", JSONArray().put(JSONObject().put("code", "switch_1").put("value", v)))) != null
-        if (!cmd(true)) return false
-        // relay has Tuya inching (turns itself off); an early "false" through the cloud arrived almost
-        // together with "true" and the pulse was too short – send it only after 5 s as a safety net
-        Thread { try { Thread.sleep(5000L); cmd(false) } catch (e: Exception) { } }.start()
-        return true
-    }
+    /** Sends the impulse: only "on" – the relay turns itself off (Tuya inching, 2 s). Blocking – call from a background thread. */
+    fun pulse(c: Context, id: String): Boolean =
+        S28Api.call(c, "command", JSONObject().put("id", id)
+            .put("commands", JSONArray().put(JSONObject().put("code", "switch_1").put("value", true)))) != null
 }
