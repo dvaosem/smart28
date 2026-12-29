@@ -9,7 +9,7 @@
 ## Moduly webu (smart28/, načítava layout.js; pri zmene modulu zvýšiť `V`)
 alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate.
 - order.js – presúvanie kariet (dlhé podržanie / ťahanie myšou), poradie v s28order.
-- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (switch_1 true → 1,2 s → false; relé má aj inching). Stav z „Brána senzor“ (samostatný batériový dverový senzor, offline – vybité batérie).
+- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (len switch_1 true – relé má v Tuya inching AQAC a samo sa vypne; poistné false až po 5 s. Pôvodné false po 1,2 s cez cloud dorazilo takmer naraz s true → brána neotvorila). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
 - quick7.js – režimy svetla vrátane „Žiarovka“ (biela najteplejšia / RGB teplá žltá).
 - switch.js – iOS prepínače namiesto ZAP/VYP.
 - timer.js – 24 h čas všade, „Časovanie“ (zapnúť o / vypnúť o) v detaile.
@@ -39,6 +39,6 @@ alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lo
 
 ## Otvorené
 - Backend: povoliť Json príkazy (farba RGB pásov), prípadne časovanie podľa slnka – treba kód cloud funkcie.
-- Brána senzor: vymeniť batérie.
+- Brána: overiť, že impulz po úprave 29. 12. otvára (web hneď, widget/Auto po novom APK).
 - Widget odomknutia zámku v APK (po overení odomykania z webu).
 - Časovače uložené priamo v termostatoch cez Smart Life smart28 nevidí – kontrolovať v Smart Life.

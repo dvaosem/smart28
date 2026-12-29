@@ -10,7 +10,6 @@ import org.json.JSONObject
  */
 object Gate {
     private val NAME = Regex("gate|brán|bran", RegexOption.IGNORE_CASE)
-    const val PULSE_MS = 1200L
 
     private fun statusOf(d: JSONObject, code: String): Any? {
         val st = d.optJSONArray("status") ?: return null
@@ -43,8 +42,9 @@ object Gate {
         fun cmd(v: Boolean) = S28Api.call(c, "command", JSONObject().put("id", id)
             .put("commands", JSONArray().put(JSONObject().put("code", "switch_1").put("value", v)))) != null
         if (!cmd(true)) return false
-        try { Thread.sleep(PULSE_MS) } catch (e: InterruptedException) { }
-        cmd(false)   // in case the relay has no automatic return
+        // relay has Tuya inching (turns itself off); an early "false" through the cloud arrived almost
+        // together with "true" and the pulse was too short – send it only after 5 s as a safety net
+        Thread { try { Thread.sleep(5000L); cmd(false) } catch (e: Exception) { } }.start()
         return true
     }
 }
