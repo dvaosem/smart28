@@ -1,4 +1,4 @@
-# smart28 – poznámky a rozhodnutia (stav 29. 12. 2026)
+# smart28 – poznámky a rozhodnutia (stav 30. 12. 2026)
 
 ## Kde čo je
 - Web: https://dvaosem.com/smart28/smart28.html (hosting dvaosem.com, nasadenie cez HTTPS API h28api.php – „use api“, token je v Google Drive Hosting28-API.txt, nikdy nie v repozitári).
@@ -34,12 +34,15 @@ alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lo
 ## Rozhodnutia
 - Kúrenie bez automatiky: Hala a Kuchyňa ručne (cieľ 23 °C podľa potreby), rozvrhy Haly vypnuté, duplicity zmazané (import 8. 12. 2026).
 - Dlaždica Domov: len „teplota doma“ (bez cieľa).
-- Brána: jedno ťuknutie = impulz (web, widget, Android Auto; aktuálne build-15).
+- Brána: jedno ťuknutie = impulz (web, widget, Android Auto; aktuálne build-16).
 - Widget Hala: predvolene „Doma (teplomer)“, voľba „Hala – vzduch“ zvlášť (build-11).
 
 ## Otvorené
 - Backend: povoliť Json príkazy (farba RGB pásov), prípadne časovanie podľa slnka – treba kód cloud funkcie.
-- Brána (29. 12.): nejde ani cez Tuya, hoci relé je pripojené → podozrenie na relé, kábel alebo bránu, nie smart28. Overiť: ide ovládač? cvaká relé? stav v Tuya po ťuknutí (zap → po 2 s vyp)? reštart relé so zavretým smart28.
+- Brána: 30. 12. relé Gate bolo zaseknuté (nešlo ani cez Tuya), pomohol reset. Pri opakovaní najprv reset relé. Overiť, že po ťuknutí vo widgete (build-16) skončí Gate v Tuya na vypnuté.
+- Brána senzor: nemení stav ani v Tuya → chyba v senzore. Skúsiť magnet pri sebe, batérie, signál pri routeri, potom polohu magnetu na bráne.
+- Výpadky zariadení (v Tuya online, v smart28 offline): príčina neznáma; k 24. 12. offline Chodník parkovisko, Chodník terasa, Svetlo kuchyňa. Treba nový export počas výpadku a test Tuya cez mobilné dáta.
+- Správa Wi-Fi zariadení (Telekom router, časové pravidlá): odložené.
 - Relé Gate v Tuya: inching je nastavený na 2 s, ale nefunguje (nespoliehať sa), switch type „button“ OK, relay status odporúčané prepnúť z „Remember last status“ na Off.
 - Smart28 posiela bráne príkaz len pri ťuknutí; k exportu z 24. 12. nemá Gate časovač, program ani scénu (kód cloud funkcie neoverený).
 - Widget odomknutia zámku v APK (po overení odomykania z webu).
