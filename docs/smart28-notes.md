@@ -9,7 +9,7 @@
 ## Moduly webu (smart28/, načítava layout.js; pri zmene modulu zvýšiť `V`)
 alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate.
 - order.js – presúvanie kariet (dlhé podržanie / ťahanie myšou), poradie v s28order.
-- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (len switch_1 true – relé má v Tuya inching AQAC a samo sa vypne; vypnutie sa neposiela, inching 2 s musí v Tuya ostať zapnutý. Pôvodné false po 1,2 s bolo podozrivé z príliš krátkeho impulzu – nepotvrdené). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
+- gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (vyp → 1 s → zap → 2 s → vyp, impulz robí appka; inching v Tuya podľa používateľa 30. 12. nefunguje, relé ostáva zapnuté). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
 - quick7.js – režimy svetla vrátane „Žiarovka“ (biela najteplejšia / RGB teplá žltá).
 - switch.js – iOS prepínače namiesto ZAP/VYP.
 - timer.js – 24 h čas všade, „Časovanie“ (zapnúť o / vypnúť o) v detaile.
@@ -40,7 +40,7 @@ alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lo
 ## Otvorené
 - Backend: povoliť Json príkazy (farba RGB pásov), prípadne časovanie podľa slnka – treba kód cloud funkcie.
 - Brána (29. 12.): nejde ani cez Tuya, hoci relé je pripojené → podozrenie na relé, kábel alebo bránu, nie smart28. Overiť: ide ovládač? cvaká relé? stav v Tuya po ťuknutí (zap → po 2 s vyp)? reštart relé so zavretým smart28.
-- Relé Gate v Tuya: inching 2 s nechať zapnutý, switch type „button“ OK, relay status odporúčané prepnúť z „Remember last status“ na Off.
+- Relé Gate v Tuya: inching je nastavený na 2 s, ale nefunguje (nespoliehať sa), switch type „button“ OK, relay status odporúčané prepnúť z „Remember last status“ na Off.
 - Smart28 posiela bráne príkaz len pri ťuknutí; k exportu z 24. 12. nemá Gate časovač, program ani scénu (kód cloud funkcie neoverený).
 - Widget odomknutia zámku v APK (po overení odomykania z webu).
 - Časovače uložené priamo v termostatoch cez Smart Life smart28 nevidí – kontrolovať v Smart Life.
