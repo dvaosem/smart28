@@ -7,7 +7,11 @@
 - Prihlásenie webu: Firebase dvaosem-hub, PHP endpointy overujú token cez /app/h28-auth.php (ALLOWED_UIDS).
 
 ## Moduly webu (smart28/, načítava layout.js; pri zmene modulu zvýšiť `V`)
-alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate.
+alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lock, manual, export, pc, import, order, gate, log.
+- log.js – denník appky (výpadky/návraty zariadení, zmeny stavov, príkazy, chyby; s28log, max 1000, len keď je appka otvorená; widget/Android Auto nezapisuje). Ide s exportom.
+- export.js – karta „Export a denník“: „Odoslať všetko“ (denník, čerstvé stavy, história z cloudu, časovače). Čaká na #vSet, lebo settings.js sa môže načítať neskôr.
+- sync.js – server odmieta neznáme kľúče a jeden zhodí celú dávku → posiela po jednom, odmietnuté preskočí. Podľa všetkého odmieta s28order, poradie kariet sa preto medzi zariadeniami nesynchronizuje.
+- Panel „Appearance · all 28 apps“ (shared/skins28.js) je len v Nastaveniach (data-settings v smart28.html); spodný panel skins28 je na PC vypnutý v pc.js.
 - order.js – presúvanie kariet (dlhé podržanie / ťahanie myšou), poradie v s28order.
 - gate.js – „Gate“ (relé na parkovisku) = impulz jedným ťuknutím (vyp → 1 s → zap → 2 s → vyp, impulz robí appka; inching v Tuya podľa používateľa 30. 12. nefunguje, relé ostáva zapnuté). Stav z dverového senzora, ktorého názov obsahuje bránu/gate (od 29. 12. je senzor znova).
 - quick7.js – režimy svetla vrátane „Žiarovka“ (biela najteplejšia / RGB teplá žltá).
@@ -40,8 +44,8 @@ alerts-ui, features, quick…quick7, sync, desktop, heatplan, timer, ux, ux2, lo
 ## Otvorené
 - Backend: povoliť Json príkazy (farba RGB pásov), prípadne časovanie podľa slnka – treba kód cloud funkcie.
 - Brána: 30. 12. relé Gate bolo zaseknuté (nešlo ani cez Tuya), pomohol reset. Pri opakovaní najprv reset relé. Overiť, že po ťuknutí vo widgete (build-16) skončí Gate v Tuya na vypnuté.
-- Brána senzor: nemení stav ani v Tuya → chyba v senzore. Skúsiť magnet pri sebe, batérie, signál pri routeri, potom polohu magnetu na bráne.
-- Výpadky zariadení (v Tuya online, v smart28 offline): príčina neznáma; k 24. 12. offline Chodník parkovisko, Chodník terasa, Svetlo kuchyňa. Treba nový export počas výpadku a test Tuya cez mobilné dáta.
+- Brána senzor: vyriešené, 30. 12. online, batéria 92 %, stav zatvorená. Relé má v Tuya názov „Brána“.
+- Výpadky zariadení (export 30. 12.): prepojenie s Tuya funguje, offline hlási Tuya cloud („device is offline“). Zariadenia vypadávajú a vracajú sa → najpravdepodobnejšie nestabilná Wi-Fi (nepotvrdené). Offline: Chodník terasa, Svetlo kuchyňa, Bazen (časovače 29. 12. zlyhali), spálňa svetlo; Zásuvka kuchyňa kolíše. Postup: reštart routera, potom napájanie zariadení, o deň nový export a porovnať denník.
 - Správa Wi-Fi zariadení (Telekom router, časové pravidlá): odložené.
 - Relé Gate v Tuya: inching je nastavený na 2 s, ale nefunguje (nespoliehať sa), switch type „button“ OK, relay status odporúčané prepnúť z „Remember last status“ na Off.
 - Smart28 posiela bráne príkaz len pri ťuknutí; k exportu z 24. 12. nemá Gate časovač, program ani scénu (kód cloud funkcie neoverený).
